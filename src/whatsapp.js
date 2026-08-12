@@ -4,6 +4,7 @@ const { generateAIResponse } = require('./groq');
 
 let clientInstance = null;
 let botStatus = 'DISCONNECTED'; // 'DISCONNECTED' | 'QR_PENDING' | 'AUTHENTICATED' | 'READY'
+let currentQR = ''; // Stores the latest raw QR string for /qr web route
 
 /**
  * Initialize WhatsApp Client
@@ -29,9 +30,11 @@ function initWhatsAppClient() {
     }
   });
 
-  // Display QR code in terminal for scanning
+  // Display QR code in terminal and save string for /qr web route
   clientInstance.on('qr', (qr) => {
     botStatus = 'QR_PENDING';
+    currentQR = qr; // Save latest QR string for browser rendering
+
     console.log('\n======================================================');
     console.log('📱 SCAN THIS QR CODE IN YOUR WHATSAPP MOBILE APP:');
     console.log('======================================================\n');
@@ -44,18 +47,21 @@ function initWhatsAppClient() {
   // Client authentication success
   clientInstance.on('authenticated', () => {
     botStatus = 'AUTHENTICATED';
+    currentQR = ''; // Clear QR string once authenticated
     console.log('[WhatsApp Client] ✅ Authentication successful!');
   });
 
   // Client authentication failure
   clientInstance.on('auth_failure', (msg) => {
     botStatus = 'DISCONNECTED';
+    currentQR = '';
     console.error('[WhatsApp Client] ❌ Authentication failed:', msg);
   });
 
   // Client is ready to receive and send messages
   clientInstance.on('ready', () => {
     botStatus = 'READY';
+    currentQR = ''; // Clear QR once ready
     console.log('\n🚀 [WhatsApp Client] Ready! AI Sales Agent is actively listening for incoming messages.\n');
   });
 
@@ -87,7 +93,7 @@ function initWhatsAppClient() {
         try {
           chat = await msg.getChat();
           if (chat && typeof chat.sendStateTyping === 'function') {
-            await chat.sendStateTyping().catch(() => {});
+            await chat.sendStateTyping().catch(() => { });
           }
         } catch (chatErr) {
           // Catch and ignore typing state errors for @lid or unsupported contacts
@@ -99,7 +105,7 @@ function initWhatsAppClient() {
 
       // Clear typing state safely if active and not @lid contact
       if (chat && typeof chat.clearState === 'function' && !senderId.endsWith('@lid')) {
-        await chat.clearState().catch(() => {});
+        await chat.clearState().catch(() => { });
       }
 
       try {
@@ -119,6 +125,7 @@ function initWhatsAppClient() {
   // Handle disconnection
   clientInstance.on('disconnected', (reason) => {
     botStatus = 'DISCONNECTED';
+    currentQR = '';
     console.warn('[WhatsApp Client] ⚠️ Disconnected from WhatsApp:', reason);
   });
 
@@ -137,7 +144,15 @@ function getBotStatus() {
   return botStatus;
 }
 
+/**
+ * Get current QR Code string for Express web route
+ */
+function getQRCode() {
+  return currentQR;
+}
+
 module.exports = {
   initWhatsAppClient,
-  getBotStatus
+  getBotStatus,
+  getQRCode
 };
