@@ -1,0 +1,29 @@
+{
+  "name": "whatsapp-sales-agent",
+  "version": "1.0.0",
+  "description": "AI-powered WhatsApp Sales Agent pitching WhatsApp Ordering System for cafes & restaurants using Express, whatsapp-web.js, and Groq API",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js"
+  },
+  "keywords": [
+    "whatsapp",
+    "bot",
+    "sales-agent",
+    "groq-api",
+    "express",
+    "restaurant",
+    "webspire"
+  ],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "groq-sdk": "^1.5.0",
+    "qrcode-terminal": "^0.12.0",
+    "whatsapp-web.js": "^1.26.0"
+  }
+}
